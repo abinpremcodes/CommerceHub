@@ -1,3 +1,4 @@
+
 from rest_framework import serializers
 from .models import Cart, CartItem
 
@@ -46,3 +47,7 @@ class CartSerializer(serializers.ModelSerializer):
             'updated_at',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+
+
+class CouponApplySerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=50)

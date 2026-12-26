@@ -1,3 +1,6 @@
+
+import uuid
+
 from django.db import models
 from orders.models import Order
 
@@ -10,27 +13,16 @@ class Payment(models.Model):
         FAILED = "FAILED", "Failed"
         REFUNDED = "REFUNDED", "Refunded"
 
-    class PaymentMethod(models.TextChoices):
-        CARD = "CARD", "Card"
-        UPI = "UPI", "UPI"
-        NET_BANKING = "NET_BANKING", "Net Banking"
-        COD = "COD", "Cash on Delivery"
-
     order = models.OneToOneField(
         Order,
         on_delete=models.PROTECT,
         related_name="payment"
     )
 
-    payment_method = models.CharField(
-        max_length=20,
-        choices=PaymentMethod.choices
-    )
-
-    transaction_id = models.UUIDField(
+    reference = models.UUIDField(
+        default=uuid.uuid4,
         unique=True,
-        null=True,
-        blank=True
+        editable=False
     )
 
     amount = models.DecimalField(
@@ -44,8 +36,21 @@ class Payment(models.Model):
         default=Status.PENDING
     )
 
-    gateway_response = models.JSONField(
+    provider = models.CharField(
+        max_length=50,
+        default="SIMULATED"
+    )
+
+    idempotency_key = models.CharField(
+        max_length=100,
+        unique=True,
         null=True,
+        blank=True
+    )
+    
+
+    gateway_transaction_id = models.CharField(
+        max_length=100,
         blank=True
     )
 

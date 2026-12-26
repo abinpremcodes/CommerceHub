@@ -1,6 +1,9 @@
 
+from decimal import Decimal
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 
 from rest_framework import serializers, status
 from rest_framework.views import APIView
@@ -11,9 +14,14 @@ from drf_spectacular.utils import extend_schema
 
 from accounts.permissions import IsCustomer
 from inventory.models import Inventory
+from orders.models import Coupon
 
 from .models import Cart, CartItem
-from .serializers import CartSerializer, CartItemSerializer
+from .serializers import (
+    CartSerializer,
+    CartItemSerializer,
+    CouponApplySerializer,
+)
 
 
 class CartView(APIView):
@@ -161,5 +169,100 @@ class CartItemDetailView(APIView):
 
         return Response(
             {'message': 'Item removed from cart.'},
+            status=status.HTTP_200_OK
+        )
+
+
+class ApplyCouponView(APIView):
+    permission_classes = [IsAuthenticated, IsCustomer]
+
+    @extend_schema(
+        request=CouponApplySerializer,
+        responses={200: None}
+    )
+    def post(self, request):
+        serializer = CouponApplySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        code = serializer.validated_data['code'].strip()
+
+        coupon = Coupon.objects.filter(
+            code__iexact=code
+        ).first()
+
+        if coupon is None or not coupon.is_active:
+            return Response(
+                {'error': 'Invalid coupon code.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        now = timezone.now()
+
+        if now < coupon.valid_from or now > coupon.valid_until:
+            return Response(
+                {'error': 'This coupon is not currently valid.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if (
+            coupon.usage_limit is not None
+            and coupon.used_count >= coupon.usage_limit
+        ):
+            return Response(
+                {'error': 'This coupon usage limit has been reached.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        cart = get_object_or_404(
+            Cart,
+            customer=request.user
+        )
+
+        items = cart.items.select_related('product').all()
+
+        if not items.exists():
+            return Response(
+                {'error': 'Your cart is empty.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        subtotal = sum(
+            (item.product.price * item.quantity for item in items),
+            Decimal('0.00')
+        )
+
+        if subtotal < coupon.minimum_order_amount:
+            return Response(
+                {
+                    'error': (
+                        f'Minimum order amount is '
+                        f'{coupon.minimum_order_amount}.'
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if coupon.discount_type == Coupon.DiscountType.PERCENTAGE:
+            discount = subtotal * coupon.discount_value / Decimal('100')
+        else:
+            discount = min(coupon.discount_value, subtotal)
+
+        if coupon.maximum_discount_amount is not None:
+            discount = min(
+                discount,
+                coupon.maximum_discount_amount
+            )
+
+        discount = discount.quantize(Decimal('0.01'))
+        total = subtotal - discount
+
+        return Response(
+            {
+                'message': 'Coupon applied successfully.',
+                'coupon_code': coupon.code,
+                'subtotal': subtotal,
+                'discount_amount': discount,
+                'total_amount': total,
+            },
             status=status.HTTP_200_OK
         )

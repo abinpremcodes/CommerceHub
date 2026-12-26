@@ -2,19 +2,5 @@ from django.contrib import admin
 from .models import Cart, CartItem
 
 
-class CartItemInline(admin.TabularInline):
-    model = CartItem
-    extra = 0
-
-
-@admin.register(Cart)
-class CartAdmin(admin.ModelAdmin):
-    list_display = ('customer', 'created_at', 'updated_at')
-    search_fields = ('customer__username',)
-    inlines = [CartItemInline]
-
-
-@admin.register(CartItem)
-class CartItemAdmin(admin.ModelAdmin):
-    list_display = ('cart', 'product', 'quantity', 'added_at')
-    search_fields = ('product__name', 'cart__customer__username')
+admin.site.register(Cart)
+admin.site.register(CartItem)
