@@ -1,7 +1,10 @@
-from django.db import models
-from django.core.validators import MinValueValidator, MaxValueValidator
+
 import uuid
+
 from django.conf import settings
+from django.db import models
+from django.core.validators import MinValueValidator
+
 from catalog.models import Product
 
 
@@ -57,7 +60,6 @@ class Coupon(models.Model):
         return self.code
 
 
-
 class Order(models.Model):
 
     class Status(models.TextChoices):
@@ -86,13 +88,35 @@ class Order(models.Model):
         default=Status.PENDING
     )
 
-    subtotal = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    total_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    subtotal = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0
+    )
+
+    discount_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0
+    )
+
+    total_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0
+    )
 
     shipping_address = models.TextField()
+    billing_address = models.TextField()
 
     coupon_code = models.CharField(max_length=50, blank=True)
+
+    idempotency_key = models.CharField(
+        max_length=100,
+        unique=True,
+        null=True,
+        blank=True
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -120,8 +144,51 @@ class OrderItem(models.Model):
 
     quantity = models.PositiveIntegerField()
 
-    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
-    line_total = models.DecimalField(max_digits=12, decimal_places=2)
+    unit_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    line_total = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
 
     def __str__(self):
         return f"{self.product_name} x {self.quantity}"
+
+
+class OrderStatusHistory(models.Model):
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="status_history"
+    )
+
+    previous_status = models.CharField(
+        max_length=20,
+        choices=Order.Status.choices,
+        null=True,
+        blank=True
+    )
+
+    new_status = models.CharField(
+        max_length=20,
+        choices=Order.Status.choices
+    )
+
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="order_status_changes"
+    )
+
+    reason = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.order.order_number} - {self.new_status}"
