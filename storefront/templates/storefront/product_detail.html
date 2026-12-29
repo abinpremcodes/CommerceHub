@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} | CommerceHub</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 18px 7%;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #1d4ed8;
+            text-decoration: none;
+        }
+
+        .product-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .category {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 18px;
+        }
+
+        .description {
+            color: #64748b;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .price {
+            color: #1d4ed8;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .sku {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .cart-button {
+            display: inline-block;
+            background: #172554;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .cart-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .success {
+            color: #15803d;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .product-card {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/">CommerceHub</a>
+    </nav>
+
+    <main class="container">
+
+        <a href="/" class="back-link">← Back to Products</a>
+
+        <section class="product-card">
+
+            <p class="category">
+                Category: {{ product.category.name }}
+            </p>
+
+            <h1>{{ product.name }}</h1>
+
+            <p class="description">
+                {{ product.description }}
+            </p>
+
+            <p class="price">
+                ₹{{ product.price }}
+            </p>
+
+            <p class="sku">
+                Product SKU: {{ product.sku }}
+            </p>
+
+            <button
+                type="button"
+                class="cart-button"
+                id="addToCartButton"
+            >
+                Add to Cart
+            </button>
+
+            <p id="message"></p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        CommerceHub - E-commerce Management Platform
+    </footer>
+
+    <script>
+        const addToCartButton = document.getElementById('addToCartButton');
+        const message = document.getElementById('message');
+
+        addToCartButton.addEventListener('click', async function() {
+
+            const accessToken = sessionStorage.getItem('access_token');
+
+            if (!accessToken) {
+                window.location.href = '/login/';
+                return;
+            }
+
+            addToCartButton.disabled = true;
+            addToCartButton.textContent = 'Adding...';
+
+            message.textContent = '';
+            message.className = '';
+
+            try {
+                const response = await fetch('/api/cart/', {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${accessToken}`
+                    },
+
+                    body: JSON.stringify({
+                        product: {{ product.id }},
+                        quantity: 1
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail ||
+                        data.error ||
+                        JSON.stringify(data)
+                    );
+                }
+
+                message.textContent = 'Product successfully added to your cart!';
+                message.className = 'success';
+
+                addToCartButton.textContent = 'Added to Cart';
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.className = 'error';
+
+                addToCartButton.textContent = 'Add to Cart';
+
+            } finally {
+                addToCartButton.disabled = false;
+            }
+
+        });
+    </script>
+
+</body>
+</html>

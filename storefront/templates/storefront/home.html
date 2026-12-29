@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommerceHub | Online Shopping</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            white-space: nowrap;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #93c5fd;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-button {
+            padding: 9px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .login {
+            color: white;
+            border: 1px solid white;
+        }
+
+        .register {
+            color: #172554;
+            background: white;
+        }
+
+        .username {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .logout {
+            color: white;
+            background: #dc2626;
+            border: none;
+            cursor: pointer;
+        }
+
+        .hero {
+            background: #dbeafe;
+            padding: 65px 7%;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 34px;
+            margin-bottom: 14px;
+            color: #172554;
+        }
+
+        .hero p {
+            color: #475569;
+            font-size: 16px;
+        }
+
+        .products {
+            padding: 45px 7%;
+        }
+
+        .products h2 {
+            margin-bottom: 25px;
+            font-size: 25px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .product-card {
+            display: block;
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: #93c5fd;
+        }
+
+        .product-card h3 {
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+
+        .product-card p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .price {
+            color: #1d4ed8;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .sku {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        .empty-message {
+            color: #64748b;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        footer {
+            background: #172554;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 22px;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 850px) {
+            .navbar {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .nav-links {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .navbar {
+                padding: 18px 5%;
+            }
+
+            .nav-links {
+                gap: 16px;
+            }
+
+            .hero {
+                padding: 45px 5%;
+            }
+
+            .hero h1 {
+                font-size: 26px;
+            }
+
+            .products {
+                padding: 30px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="/" class="logo">CommerceHub</a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="#products">Products</a>
+            <a href="#categories">Categories</a>
+        </div>
+
+        <div class="nav-actions" id="navActions">
+
+            <a href="/login/" class="nav-button login">Login</a>
+
+            <a href="/register/" class="nav-button register">Register</a>
+
+            <a href="/cart/" class="nav-button register">Cart</a>
+
+        </div>
+
+    </nav>
+
+    <section class="hero">
+        <h1>Discover Great Products</h1>
+        <p>Explore our collection and find what you need.</p>
+    </section>
+
+    <section class="products" id="products">
+
+        <h2>Latest Products</h2>
+
+        {% if products %}
+
+            <div class="product-grid">
+
+                {% for product in products %}
+
+                    <a href="{% url 'product_detail' product.id %}"
+                       class="product-card">
+
+                        <h3>{{ product.name }}</h3>
+
+                        <p>
+                            {{ product.description|truncatewords:20 }}
+                        </p>
+
+                        <div class="price">
+                            ₹{{ product.price }}
+                        </div>
+
+                        <div class="sku">
+                            SKU: {{ product.sku }}
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-message">
+                No products are available right now.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        <p>CommerceHub - E-commerce Management Platform</p>
+    </footer>
+
+    <script>
+
+        const navActions = document.getElementById('navActions');
+
+        const accessToken = sessionStorage.getItem('access_token');
+        const username = sessionStorage.getItem('username');
+
+        if (accessToken && username) {
+
+            navActions.innerHTML = `
+                <span class="username">
+                    Welcome, ${username}
+                </span>
+
+                <a href="/cart/" class="nav-button register">
+                   Cart
+                </a>
+
+                <button
+                    type="button"
+                    class="nav-button logout"
+                    id="logoutButton"
+                >
+                    Logout
+                </button>
+            `;
+
+            document.getElementById('logoutButton').addEventListener('click', async function() {
+
+                const refreshToken = sessionStorage.getItem('refresh_token');
+
+                try {
+
+                    if (refreshToken) {
+
+                        await fetch('/api/auth/logout/', {
+                            method: 'POST',
+
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${accessToken}`
+                            },
+
+                            body: JSON.stringify({
+                                refresh: refreshToken
+                            })
+                        });
+
+                    }
+
+                } catch (error) {
+                    console.error('Logout request failed:', error);
+
+                } finally {
+
+                    sessionStorage.removeItem('access_token');
+                    sessionStorage.removeItem('refresh_token');
+                    sessionStorage.removeItem('user_role');
+                    sessionStorage.removeItem('username');
+
+                    window.location.href = '/';
+                }
+
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>

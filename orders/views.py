@@ -275,6 +275,7 @@ class CheckoutView(APIView):
             return Response(
                 {
                     'message': 'Order created successfully.',
+                    'id': order.id,
                     'order_number': str(order.order_number),
                     'status': order.status,
                     'subtotal': order.subtotal,
@@ -468,4 +469,9 @@ class AdminOrderStatusUpdateView(APIView):
             OrderSerializer(order).data,
             status=status.HTTP_200_OK
         )
+
+
+
+def payment_page(request):
+    return render(request, 'storefront/payment.html')
 

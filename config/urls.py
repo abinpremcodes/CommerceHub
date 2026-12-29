@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -11,6 +10,10 @@ from drf_spectacular.views import (
 )
 
 urlpatterns = [
+    # Customer Homepage
+    path('', include('storefront.urls')),
+
+    # Admin
     path('admin/', admin.site.urls),
 
     # API Documentation

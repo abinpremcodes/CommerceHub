@@ -1,5 +1,8 @@
+
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
 from .models import User
 
 
@@ -27,3 +30,16 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
 
         return user
+
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+
+        if self.user.is_superuser:
+            data['role'] = 'SUPER_ADMIN'
+        else:
+            data['role'] = self.user.role
+
+        return data

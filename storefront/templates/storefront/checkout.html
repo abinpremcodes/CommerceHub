@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | CommerceHub</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: #172554;
+            padding: 18px 7%;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 25px;
+        }
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .form-section, .summary {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #172554;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        textarea, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+
+        .checkout-button {
+            width: 100%;
+            padding: 14px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+
+        .checkout-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .success {
+            color: #15803d;
+        }
+
+        .order-result {
+            background: #ecfdf5;
+            border: 1px solid #86efac;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            color: #1d4ed8;
+            text-decoration: none;
+        }
+
+        @media (max-width: 750px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/">CommerceHub</a>
+    </nav>
+
+    <main class="container">
+
+        <h1>Checkout</h1>
+
+        <p id="message"></p>
+
+        <div class="checkout-layout">
+
+            <section class="form-section">
+
+                <h2>Delivery Details</h2>
+
+                <form id="checkoutForm">
+
+                    <div class="form-group">
+                        <label for="shippingAddress">
+                            Shipping Address
+                        </label>
+
+                        <textarea
+                            id="shippingAddress"
+                            required
+                            placeholder="Enter your complete shipping address"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="billingAddress">
+                            Billing Address
+                        </label>
+
+                        <textarea
+                            id="billingAddress"
+                            required
+                            placeholder="Enter your billing address"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="couponCode">
+                            Coupon Code (Optional)
+                        </label>
+
+                        <input
+                            type="text"
+                            id="couponCode"
+                            placeholder="Enter coupon code"
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="checkout-button"
+                        id="placeOrderButton"
+                    >
+                        Place Order
+                    </button>
+
+                </form>
+
+                <a href="/cart/" class="back-link">
+                    ← Back to Cart
+                </a>
+
+            </section>
+
+            <aside class="summary">
+
+                <h2>Order Summary</h2>
+
+                <div id="orderItems">
+                    Loading cart...
+                </div>
+
+                <hr style="margin: 20px 0;">
+
+                <div class="total-row">
+                    <strong>Total</strong>
+                    <strong id="cartTotal">₹0.00</strong>
+                </div>
+
+            </aside>
+
+        </div>
+
+        <div id="orderResult"></div>
+
+    </main>
+
+    <script>
+
+        const accessToken = sessionStorage.getItem('access_token');
+
+        const checkoutForm = document.getElementById('checkoutForm');
+        const message = document.getElementById('message');
+        const orderItems = document.getElementById('orderItems');
+        const cartTotal = document.getElementById('cartTotal');
+        const placeOrderButton = document.getElementById('placeOrderButton');
+        const orderResult = document.getElementById('orderResult');
+
+        if (!accessToken) {
+            window.location.href = '/login/';
+        }
+
+        async function loadCart() {
+
+            try {
+
+                const response = await fetch('/api/cart/', {
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || 'Unable to load cart.'
+                    );
+                }
+
+                const items = data.items || [];
+
+                if (items.length === 0) {
+
+                    orderItems.textContent = 'Your cart is empty.';
+                    placeOrderButton.disabled = true;
+                    return;
+                }
+
+                let total = 0;
+                orderItems.innerHTML = '';
+
+                items.forEach(item => {
+
+                    const subtotal = Number(item.subtotal);
+                    total += subtotal;
+
+                    const itemElement = document.createElement('p');
+
+                    itemElement.style.marginBottom = '12px';
+
+                    itemElement.textContent =
+                        `${item.product_name} × ${item.quantity} — ₹${subtotal.toFixed(2)}`;
+
+                    orderItems.appendChild(itemElement);
+
+                });
+
+                cartTotal.textContent = `₹${total.toFixed(2)}`;
+
+            } catch (error) {
+
+                message.textContent = error.message;
+                message.className = 'error';
+
+            }
+
+        }
+
+        checkoutForm.addEventListener('submit', async function(event) {
+
+            event.preventDefault();
+
+            message.textContent = '';
+            orderResult.innerHTML = '';
+
+            placeOrderButton.disabled = true;
+            placeOrderButton.textContent = 'Processing...';
+
+            try {
+
+                let idempotencyKey = sessionStorage.getItem(
+                    'checkout_idempotency_key'
+                );
+
+                if (!idempotencyKey) {
+
+                    idempotencyKey = crypto.randomUUID();
+
+                    sessionStorage.setItem(
+                        'checkout_idempotency_key',
+                        idempotencyKey
+                    );
+
+                }
+
+                const checkoutData = {
+
+                    shipping_address: document.getElementById(
+                        'shippingAddress'
+                    ).value.trim(),
+
+                    billing_address: document.getElementById(
+                        'billingAddress'
+                    ).value.trim(),
+
+                    coupon_code: document.getElementById(
+                        'couponCode'
+                    ).value.trim(),
+
+                    idempotency_key: idempotencyKey
+
+                };
+
+                const response = await fetch('/api/checkout/', {
+
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${accessToken}`
+                    },
+
+                    body: JSON.stringify(checkoutData)
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        typeof data.error === 'string'
+                            ? data.error
+                            : data.detail || JSON.stringify(data)
+                    );
+
+                }
+
+                checkoutForm.style.display = 'none';
+
+orderResult.innerHTML = `
+    <div class="order-result">
+        <h2>Order Placed Successfully!</h2>
+        <p>Order Number: ${data.order_number}</p>
+        <p>Status: ${data.status || 'PENDING'}</p>
+        <p>Total: ₹${Number(data.total_amount).toFixed(2)}</p>
+
+        <button
+            type="button"
+            onclick="proceedToPayment(${data.id})"
+        >
+            Proceed to Payment
+        </button>
+    </div>
+`;
+
+                message.textContent = 'Your order has been created.';
+                message.className = 'success';
+
+                sessionStorage.removeItem('checkout_idempotency_key');
+
+            } catch (error) {
+
+                message.textContent = error.message;
+                message.className = 'error';
+
+            } finally {
+
+                if (checkoutForm.style.display !== 'none') {
+                    placeOrderButton.disabled = false;
+                    placeOrderButton.textContent = 'Place Order';
+                }
+
+            }
+
+        });
+
+        function proceedToPayment(orderId) {
+    sessionStorage.setItem('payment_order_id', orderId);
+    window.location.href = '/payment/';
+}
+
+        loadCart();
+
+    </script>
+
+</body>
+</html>
