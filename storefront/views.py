@@ -43,3 +43,7 @@ def checkout_page(request):
 
 def payment_page(request):
     return render(request, 'storefront/payment.html')
+
+
+def order_history_page(request):
+    return render(request, 'storefront/order_history.html')

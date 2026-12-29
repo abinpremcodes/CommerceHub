@@ -116,6 +116,85 @@
             font-size: 25px;
         }
 
+        .filter-section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 30px;
+        }
+
+        .filter-section h3 {
+            margin-bottom: 18px;
+            color: #172554;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            font-size: 13px;
+            background: white;
+            color: #1f2937;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: #2563eb;
+        }
+
+        .filter-button {
+            padding: 11px 17px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .clear-button {
+            padding: 11px 17px;
+            background: #e2e8f0;
+            color: #172554;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .filter-button:hover {
+            background: #1e40af;
+        }
+
+        .clear-button:hover {
+            background: #cbd5e1;
+        }
+
         .product-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -168,6 +247,13 @@
             background: white;
             padding: 25px;
             border-radius: 8px;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
         }
 
         footer {
@@ -176,6 +262,12 @@
             text-align: center;
             padding: 22px;
             margin-top: 35px;
+        }
+
+        @media (max-width: 1100px) {
+            .filter-form {
+                grid-template-columns: repeat(3, 1fr);
+            }
         }
 
         @media (max-width: 850px) {
@@ -190,9 +282,14 @@
                 justify-content: center;
                 flex-wrap: wrap;
             }
+
+            .nav-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
         }
 
-        @media (max-width: 500px) {
+        @media (max-width: 600px) {
             .navbar {
                 padding: 18px 5%;
             }
@@ -211,6 +308,28 @@
 
             .products {
                 padding: 30px 5%;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filter-group.search-group {
+                grid-column: span 2;
+            }
+
+            .filter-section {
+                padding: 17px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-group.search-group {
+                grid-column: span 1;
             }
         }
     </style>
@@ -236,6 +355,8 @@
 
             <a href="/cart/" class="nav-button register">Cart</a>
 
+            <a href="/orders/" class="nav-button register">My Orders</a>
+
         </div>
 
     </nav>
@@ -247,44 +368,114 @@
 
     <section class="products" id="products">
 
-        <h2>Latest Products</h2>
+        <h2>Explore Products</h2>
 
-        {% if products %}
+        <div class="filter-section" id="categories">
 
-            <div class="product-grid">
+            <h3>Search and Filter Products</h3>
 
-                {% for product in products %}
+            <form class="filter-form" id="filterForm">
 
-                    <a href="{% url 'product_detail' product.id %}"
-                       class="product-card">
+                <div class="filter-group search-group">
+                    <label for="searchInput">Search Products</label>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search by name, description or SKU"
+                    >
+                </div>
 
-                        <h3>{{ product.name }}</h3>
+                <div class="filter-group">
+                    <label for="categoryFilter">Category</label>
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
 
-                        <p>
-                            {{ product.description|truncatewords:20 }}
-                        </p>
+                <div class="filter-group">
+                    <label for="minPrice">Min Price (₹)</label>
+                    <input
+                        type="number"
+                        id="minPrice"
+                        min="0"
+                        step="0.01"
+                        placeholder="Minimum"
+                    >
+                </div>
 
-                        <div class="price">
-                            ₹{{ product.price }}
-                        </div>
+                <div class="filter-group">
+                    <label for="maxPrice">Max Price (₹)</label>
+                    <input
+                        type="number"
+                        id="maxPrice"
+                        min="0"
+                        step="0.01"
+                        placeholder="Maximum"
+                    >
+                </div>
 
-                        <div class="sku">
-                            SKU: {{ product.sku }}
-                        </div>
+                <div class="filter-group">
+                    <label for="sortFilter">Sort By</label>
+                    <select id="sortFilter">
+                        <option value="">Default</option>
+                        <option value="price">Price: Low to High</option>
+                        <option value="-price">Price: High to Low</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
+                </div>
 
-                    </a>
+                <button type="submit" class="filter-button">
+                    Search
+                </button>
 
-                {% endfor %}
+                <button type="button" class="clear-button" id="clearButton">
+                    Clear
+                </button>
 
-            </div>
+            </form>
 
-        {% else %}
+        </div>
 
-            <div class="empty-message">
-                No products are available right now.
-            </div>
+        <div id="productContainer">
 
-        {% endif %}
+            {% if products %}
+
+                <div class="product-grid">
+
+                    {% for product in products %}
+
+                        <a href="{% url 'product_detail' product.id %}"
+                           class="product-card">
+
+                            <h3>{{ product.name }}</h3>
+
+                            <p>
+                                {{ product.description|truncatewords:20 }}
+                            </p>
+
+                            <div class="price">
+                                ₹{{ product.price }}
+                            </div>
+
+                            <div class="sku">
+                                SKU: {{ product.sku }}
+                            </div>
+
+                        </a>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-message">
+                    No products are available right now.
+                </div>
+
+            {% endif %}
+
+        </div>
 
     </section>
 
@@ -292,41 +483,75 @@
         <p>CommerceHub - E-commerce Management Platform</p>
     </footer>
 
-    <script>
 
-        const navActions = document.getElementById('navActions');
+<script>
 
-        const accessToken = sessionStorage.getItem('access_token');
-        const username = sessionStorage.getItem('username');
+    // NAVIGATION AND LOGIN STATUS
 
-        if (accessToken && username) {
+    const navActions = document.getElementById('navActions');
 
-            navActions.innerHTML = `
-                <span class="username">
-                    Welcome, ${username}
-                </span>
+    const accessToken = sessionStorage.getItem('access_token');
+    const username = sessionStorage.getItem('username');
+    const userRole = sessionStorage.getItem('user_role');
 
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[char]);
+    }
+
+    if (accessToken && username) {
+
+        let customerLinks = '';
+
+        if (userRole === 'CUSTOMER') {
+            customerLinks = `
                 <a href="/cart/" class="nav-button register">
-                   Cart
+                    Cart
                 </a>
 
-                <button
-                    type="button"
-                    class="nav-button logout"
-                    id="logoutButton"
-                >
-                    Logout
-                </button>
+                <a href="/orders/" class="nav-button register">
+                    My Orders
+                </a>
             `;
+        }
 
-            document.getElementById('logoutButton').addEventListener('click', async function() {
+        if (userRole === 'SUPER_ADMIN' || userRole === 'ADMIN') {
+            customerLinks = `
+                <a href="/admin/" class="nav-button register">
+                    Admin Panel
+                </a>
+            `;
+        }
+
+        navActions.innerHTML = `
+            <span class="username">
+                Welcome, ${escapeHTML(username)}
+            </span>
+
+            ${customerLinks}
+
+            <button
+                type="button"
+                class="nav-button logout"
+                id="logoutButton"
+            >
+                Logout
+            </button>
+        `;
+
+        document.getElementById('logoutButton').addEventListener(
+            'click',
+            async function() {
 
                 const refreshToken = sessionStorage.getItem('refresh_token');
 
                 try {
-
                     if (refreshToken) {
-
                         await fetch('/api/auth/logout/', {
                             method: 'POST',
 
@@ -339,14 +564,12 @@
                                 refresh: refreshToken
                             })
                         });
-
                     }
 
                 } catch (error) {
                     console.error('Logout request failed:', error);
 
                 } finally {
-
                     sessionStorage.removeItem('access_token');
                     sessionStorage.removeItem('refresh_token');
                     sessionStorage.removeItem('user_role');
@@ -354,12 +577,242 @@
 
                     window.location.href = '/';
                 }
+            }
+        );
+    }
+
+
+    // PRODUCT SEARCH AND FILTERING
+
+    const filterForm = document.getElementById('filterForm');
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const minPrice = document.getElementById('minPrice');
+    const maxPrice = document.getElementById('maxPrice');
+    const sortFilter = document.getElementById('sortFilter');
+
+    const productContainer = document.getElementById('productContainer');
+    const clearButton = document.getElementById('clearButton');
+
+
+    // LOAD CATEGORIES
+
+    async function loadCategories() {
+
+        try {
+
+            const response = await fetch('/api/categories/');
+
+            if (!response.ok) {
+                throw new Error('Unable to load categories.');
+            }
+
+            const data = await response.json();
+
+            const categories = Array.isArray(data)
+                ? data
+                : (data.results || []);
+
+            categories.forEach(category => {
+
+                const option = document.createElement('option');
+
+                option.value = category.id;
+                option.textContent = category.name;
+
+                categoryFilter.appendChild(option);
 
             });
 
+        } catch (error) {
+
+            console.error('Category loading failed:', error);
+
+        }
+    }
+
+
+    // LOAD PRODUCTS FROM API
+
+    async function loadProducts() {
+
+        productContainer.innerHTML = `
+            <div class="loading">
+                Loading products...
+            </div>
+        `;
+
+        const params = new URLSearchParams();
+
+        const search = searchInput.value.trim();
+        const category = categoryFilter.value;
+        const minimum = minPrice.value;
+        const maximum = maxPrice.value;
+        const ordering = sortFilter.value;
+
+        if (search) {
+            params.append('search', search);
         }
 
-    </script>
+        if (category) {
+            params.append('category', category);
+        }
+
+        if (minimum !== '') {
+            params.append('price__gte', minimum);
+        }
+
+        if (maximum !== '') {
+            params.append('price__lte', maximum);
+        }
+
+        if (ordering) {
+            params.append('ordering', ordering);
+        }
+
+        try {
+
+            const response = await fetch(
+                `/api/products/?${params.toString()}`
+            );
+
+            if (!response.ok) {
+                throw new Error('Unable to load products.');
+            }
+
+            const data = await response.json();
+
+            const products = Array.isArray(data)
+                ? data
+                : (data.results || []);
+
+            displayProducts(products);
+
+        } catch (error) {
+
+            console.error(error);
+
+            productContainer.innerHTML = `
+                <div class="empty-message">
+                    Unable to load products. Please try again.
+                </div>
+            `;
+        }
+    }
+
+
+    // DISPLAY PRODUCT CARDS
+
+    function displayProducts(products) {
+
+        if (products.length === 0) {
+
+            productContainer.innerHTML = `
+                <div class="empty-message">
+                    No products match your search or filters.
+                </div>
+            `;
+
+            return;
+        }
+
+        productContainer.innerHTML = '';
+
+        const productGrid = document.createElement('div');
+
+        productGrid.className = 'product-grid';
+
+        products.forEach(product => {
+
+            const productCard = document.createElement('a');
+
+            productCard.href = `/product/${product.id}/`;
+            productCard.className = 'product-card';
+
+            productCard.innerHTML = `
+                <h3>${escapeHTML(product.name)}</h3>
+
+                <p>
+                    ${escapeHTML(product.description)}
+                </p>
+
+                <div class="price">
+                    ₹${Number(product.price).toFixed(2)}
+                </div>
+
+                <div class="sku">
+                    SKU: ${escapeHTML(product.sku)}
+                </div>
+            `;
+
+            productGrid.appendChild(productCard);
+
+        });
+
+        productContainer.appendChild(productGrid);
+    }
+
+
+    // SEARCH BUTTON
+
+    filterForm.addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        if (
+            minPrice.value !== '' &&
+            Number(minPrice.value) < 0
+        ) {
+            alert('Minimum price cannot be negative.');
+            return;
+        }
+
+        if (
+            maxPrice.value !== '' &&
+            Number(maxPrice.value) < 0
+        ) {
+            alert('Maximum price cannot be negative.');
+            return;
+        }
+
+        if (
+            minPrice.value !== '' &&
+            maxPrice.value !== '' &&
+            Number(minPrice.value) > Number(maxPrice.value)
+        ) {
+            alert('Minimum price cannot be greater than maximum price.');
+            return;
+        }
+
+        loadProducts();
+
+    });
+
+
+    // CLEAR FILTERS
+
+    clearButton.addEventListener('click', function() {
+
+        filterForm.reset();
+
+        loadProducts();
+
+    });
+
+
+    // INITIAL LOAD
+
+    async function initializeStore() {
+
+        await loadCategories();
+
+        await loadProducts();
+
+    }
+
+    initializeStore();
+
+</script>
 
 </body>
 </html>
