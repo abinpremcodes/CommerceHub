@@ -1,91 +1,95 @@
 # CommerceHub – E-commerce Management Platform
 
+A full-stack e-commerce management platform built with **Python, Django, Django REST Framework and PostgreSQL**. CommerceHub provides customer shopping functionality, inventory management, order processing, simulated payments, and an administrative dashboard with sales reporting.
+
 ## Project Overview
 
-CommerceHub is a backend e-commerce management platform developed using Python, Django and Django REST Framework.
+CommerceHub is designed to demonstrate the development of a structured e-commerce application with RESTful APIs, role-based access control, database transactions, inventory reservations and idempotent operations.
 
-It provides REST APIs for user authentication, product and category management, inventory tracking, shopping cart operations, coupon management, order processing, simulated payments and dashboard reporting.
+The platform includes two main interfaces:
 
-The application uses PostgreSQL as its database and Docker Compose for containerization.
+- **Customer Interface:** Browse products, manage shopping carts, apply coupons, checkout, complete simulated payments and view order history.
+- **Admin Interface:** Monitor business statistics, manage products and inventory through administrative APIs, and view orders, sales reports and best-selling products through a custom dashboard.
 
-## Technologies Used
+## Key Features
 
-- Python 3.13
-- Django 6.1
-- Django REST Framework
-- PostgreSQL
-- JWT Authentication
-- Docker and Docker Compose
-- Gunicorn
-- drf-spectacular (Swagger/OpenAPI)
-- django-filter
+### Customer Features
+- Customer registration, login and logout.
+- JWT-based authentication.
+- Product listing and product details.
+- Product search, filtering and sorting.
+- Shopping cart management.
+- Coupon application and discount calculation.
+- Checkout with billing and shipping addresses.
+- Simulated payment success and failure.
+- Customer order history.
 
-## Main Features
+### Admin Features
+- Custom administrative dashboard.
+- Business overview and statistics.
+- Recent order information.
+- Low-stock product monitoring.
+- Best-selling product and category reports.
+- Daily and monthly sales reports.
+- CSV sales report export.
+- Role-based administrative API access.
 
-### Authentication and Authorization
-- Customer registration and JWT login.
-- Access token and refresh token support.
-- Logout with refresh-token blacklisting.
-- Role-based permissions for Super Admin, Admin and Customer.
-
-### Product and Category Management
-- Product and category APIs.
-- Product SKU validation.
-- Product activation and deactivation.
-- Product search, filtering, ordering and pagination.
-- Product image upload support.
-
-### Inventory Management
-- Stock quantity and reserved quantity tracking.
-- Available stock calculation.
-- Stock adjustments.
-- Stock movement history.
-- Prevention of stock adjustments beyond available quantity.
-
-### Cart and Coupons
-- Add, update and remove cart items.
-- Server-side price calculations.
-- Coupon validation and discount calculation.
-
-### Order Management
-- Checkout and order creation.
-- Order item and price snapshots.
-- Inventory reservation during checkout.
-- Idempotency support for duplicate checkout requests.
-- Order status history and cancellation handling.
+### Backend Features
+- RESTful API architecture.
+- Product and category management.
+- Inventory and stock movement tracking.
+- Stock reservation during checkout.
+- Automatic stock release when an order is cancelled or payment fails.
+- Order status history.
+- Checkout and payment idempotency.
+- Database transactions for critical operations.
+- Server-side price and discount calculations.
 
 ### Payment Processing
-- Simulated payment initiation.
-- Successful and failed payment handling.
-- Idempotent payment callback processing.
-- Inventory updates after payment processing.
+CommerceHub implements a simulated payment workflow.
 
-### Dashboard and Reports
-- Order and revenue statistics.
-- Low-stock product information.
-- Recent orders.
-- Daily and monthly sales reports.
-- Best-selling products and categories.
-- CSV sales report export.
+It supports:
+- Payment initiation.
+- Successful and failed payment scenarios.
+- Payment status tracking.
+- Idempotent callback processing.
+- Inventory updates based on payment results.
+
+No real payment gateway is connected.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python 3.13 | Backend programming |
+| Django 6.1 | Web framework |
+| Django REST Framework | REST API development |
+| PostgreSQL | Relational database |
+| HTML5 | Frontend structure |
+| CSS3 | Frontend styling |
+| JavaScript | Frontend interactions and API integration |
+| JWT | Authentication |
+| Docker | Containerization |
+| Docker Compose | Application and database orchestration |
+| Gunicorn | WSGI application server |
+| drf-spectacular | Swagger/OpenAPI documentation |
+| django-filter | API filtering |
 
 ## Project Structure
 
 ```text
 CommerceHub/
 │
-├── accounts/
-├── catalog/
-├── inventory/
-├── cart/
-├── orders/
-├── payments/
-├── dashboard/
+├── accounts/       # Authentication and user management
+├── catalog/        # Products and categories
+├── inventory/      # Stock management and stock movements
+├── cart/           # Shopping cart and coupon operations
+├── orders/         # Checkout and order management
+├── payments/       # Simulated payment processing
+├── dashboard/      # Admin reporting APIs
+├── storefront/     # Customer and admin frontend pages
 │
-├── config/
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-│
+├── config/         # Django project configuration
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
@@ -103,16 +107,16 @@ CommerceHub/
 - Docker Desktop
 - Git
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/abinpremcodes/CommerceHub.git
 cd CommerceHub
 ```
 
-### 2. Configure Environment Variables
+### 2. Configure environment variables
 
-Copy the example environment file.
+Create your local environment file:
 
 **Windows PowerShell:**
 
@@ -120,17 +124,19 @@ Copy the example environment file.
 Copy-Item .env.example .env
 ```
 
-Update the `.env` file with your own secret key and database credentials.
+Update the environment variables with your database credentials and Django secret key.
 
-### 3. Start Using Docker Compose
+### 3. Start the application
+
+Build and start the containers:
 
 ```bash
 docker compose up --build -d
 ```
 
-Docker Compose starts PostgreSQL and the Django application. Database migrations are applied automatically when the application starts.
+Docker Compose starts the PostgreSQL database and Django application. Database migrations are applied during application startup.
 
-### 4. Create an Admin Account
+### 4. Create an administrator account
 
 ```bash
 docker compose exec web python manage.py createsuperuser
@@ -138,127 +144,180 @@ docker compose exec web python manage.py createsuperuser
 
 Follow the prompts to create your administrator account.
 
-### 5. Access the Application
+### 5. Access CommerceHub
 
-| Service | URL |
+| Interface | URL |
 |---|---|
+| Customer Homepage | http://localhost:8000/ |
+| Customer Login | http://localhost:8000/login/ |
+| Customer Registration | http://localhost:8000/register/ |
+| Shopping Cart | http://localhost:8000/cart/ |
+| Order History | http://localhost:8000/orders/ |
+| Custom Admin Dashboard | http://localhost:8000/admin-dashboard/ |
+| Django Administration | http://localhost:8000/admin/ |
 | Swagger API Documentation | http://localhost:8000/api/docs/ |
 | OpenAPI Schema | http://localhost:8000/api/schema/ |
-| Django Admin | http://localhost:8000/admin/ |
 
-## API Endpoints
+## REST API Endpoints
 
-| Module | Endpoint | Method |
-|---|---|---|
-| Registration | `/api/auth/register/` | POST |
-| Login | `/api/auth/login/` | POST |
-| Token Refresh | `/api/auth/token/refresh/` | POST |
-| Logout | `/api/auth/logout/` | POST |
-| Products | `/api/products/` | GET, POST |
-| Product Details | `/api/products/<id>/` | GET, PUT, PATCH |
-| Categories | `/api/categories/` | GET, POST |
-| Inventory | `/api/inventory/` | GET |
-| Stock Adjustment | `/api/inventory/<id>/adjust/` | POST |
-| Stock Movements | `/api/inventory/movements/` | GET |
-| Cart | `/api/cart/` | GET, POST |
-| Cart Item | `/api/cart/items/<id>/` | PATCH, DELETE |
-| Apply Coupon | `/api/cart/apply-coupon/` | POST |
-| Checkout | `/api/checkout/` | POST |
-| Customer Orders | `/api/orders/` | GET |
-| Order Details | `/api/orders/<id>/` | GET |
-| Update Order Status | `/api/admin/orders/<id>/status/` | POST |
-| Initiate Payment | `/api/payments/initiate/` | POST |
-| Payment Callback | `/api/payments/callback/` | POST |
-| Payment History | `/api/payments/history/` | GET |
+### Authentication
 
-Dashboard endpoints:
+| Endpoint | Method |
+|---|---|
+| `/api/auth/register/` | POST |
+| `/api/auth/login/` | POST |
+| `/api/auth/token/refresh/` | POST |
+| `/api/auth/logout/` | POST |
 
-- `/api/dashboard/overview/`
-- `/api/dashboard/low-stock/`
-- `/api/dashboard/recent-orders/`
-- `/api/dashboard/sales-report/`
-- `/api/dashboard/best-selling/`
-- `/api/dashboard/sales-report/csv/`
+### Products and Categories
 
-Refer to Swagger UI for request formats, authentication requirements and response examples.
+| Endpoint | Method |
+|---|---|
+| `/api/products/` | GET, POST |
+| `/api/products/<id>/` | GET, PUT, PATCH |
+| `/api/categories/` | GET, POST |
 
-## Authentication
+### Inventory
 
-CommerceHub uses JWT authentication.
+| Endpoint | Method |
+|---|---|
+| `/api/inventory/` | GET |
+| `/api/inventory/<id>/adjust/` | POST |
+| `/api/inventory/movements/` | GET |
 
-1. Register a customer using the registration endpoint.
-2. Log in to obtain access and refresh tokens.
-3. Use the access token in Swagger's Authorize option.
-4. Use the token refresh endpoint when the access token expires.
-5. Use the logout endpoint to blacklist the refresh token.
+### Cart and Checkout
 
-Protected endpoints require authentication and appropriate permissions.
+| Endpoint | Method |
+|---|---|
+| `/api/cart/` | GET, POST |
+| `/api/cart/items/<id>/` | PATCH, DELETE |
+| `/api/cart/apply-coupon/` | POST |
+| `/api/checkout/` | POST |
+
+### Orders
+
+| Endpoint | Method |
+|---|---|
+| `/api/orders/` | GET |
+| `/api/orders/<id>/` | GET |
+| `/api/admin/orders/<id>/status/` | POST |
+
+### Payments
+
+| Endpoint | Method |
+|---|---|
+| `/api/payments/initiate/` | POST |
+| `/api/payments/callback/` | POST |
+| `/api/payments/history/` | GET |
+
+### Dashboard and Reports
+
+| Endpoint | Method |
+|---|---|
+| `/api/dashboard/overview/` | GET |
+| `/api/dashboard/low-stock/` | GET |
+| `/api/dashboard/recent-orders/` | GET |
+| `/api/dashboard/sales-report/` | GET |
+| `/api/dashboard/best-selling/` | GET |
+| `/api/dashboard/sales-report/csv/` | GET |
+
+For request formats, authentication requirements and response details, refer to the Swagger documentation.
+
+## Authentication and Authorization
+
+CommerceHub uses JSON Web Token (JWT) authentication.
+
+The application supports three user roles:
+
+- **Super Admin**
+- **Admin**
+- **Customer**
+
+Role-based permissions restrict administrative operations and ensure customers can access only their own cart, orders and payment information.
+
+Protected API requests require an appropriate access token.
+
+## Important Technical Implementations
+
+### Inventory Reservation
+
+During checkout, available inventory is reserved instead of immediately reducing the physical stock quantity.
+
+This helps prevent the same available stock from being allocated to multiple orders.
+
+### Database Transactions
+
+Database transactions and row-level locking are used in critical checkout, inventory and payment operations to maintain data consistency.
+
+### Idempotency
+
+Idempotency keys are used to help prevent duplicate checkout operations and repeated payment callback processing.
+
+### Order Snapshots
+
+Order items preserve product names, SKUs, quantities and prices at the time of purchase, even if the original product information changes later.
+
+### Stock Movement Tracking
+
+Inventory operations are recorded, including stock adjustments, reservations, releases and completed stock deductions.
 
 ## Running Automated Tests
 
-Run the test suite inside the Docker application container:
+Run the test suite:
 
 ```bash
 docker compose exec web python manage.py test
 ```
 
-The project includes automated tests for registration permissions, product validation, inventory adjustments, checkout, duplicate checkout handling, payment processing and dashboard permissions.
+The current automated test suite contains 11 tests covering:
 
-## Docker Commands
+- Registration permissions.
+- Product validation.
+- Inventory adjustments.
+- Checkout and inventory reservation.
+- Duplicate checkout handling.
+- Successful and failed payments.
+- Duplicate payment callbacks.
+- Dashboard permissions.
 
-Start the application:
+## Useful Docker Commands
 
 ```bash
+# Start containers
 docker compose up -d
-```
 
-Rebuild and start:
-
-```bash
+# Rebuild containers
 docker compose up --build -d
-```
 
-View container status:
-
-```bash
+# Check container status
 docker compose ps
-```
 
-View application logs:
-
-```bash
+# View application logs
 docker compose logs web
-```
 
-Stop containers:
+# Run database migrations
+docker compose exec web python manage.py migrate
 
-```bash
+# Stop containers
 docker compose down
 ```
 
-The PostgreSQL database uses a named Docker volume to preserve database data when containers are stopped.
+The PostgreSQL database uses a named Docker volume to preserve data when containers are stopped.
 
-## Important Design Decisions
+## Limitations and Future Improvements
 
-- **JWT Authentication:** Used for stateless API authentication.
-- **Role-Based Permissions:** Restricts administrative operations to authorized users.
-- **Database Transactions:** Used in critical checkout, inventory and payment operations.
-- **Inventory Reservations:** Separates reserved stock from available stock.
-- **Idempotency:** Helps prevent duplicate checkout and repeated payment callback processing.
-- **Order Snapshots:** Preserves product details and prices at the time an order is created.
-- **PostgreSQL:** Provides relational data storage and transaction support.
-
-## Limitations
-
-- Payment processing uses a simulated payment flow rather than a real payment gateway.
-- The payment callback is authenticated for the simulated workflow; production gateway integration would require provider signature verification and webhook security.
-- Automated tests cover important business scenarios, but do not constitute exhaustive concurrency testing.
-- Production deployment and real payment gateway integration require additional configuration.
+- Payment processing currently uses a simulated workflow rather than a real payment gateway.
+- Production payment integration would require provider-specific webhook signature verification and additional security.
+- Automated tests cover important business scenarios but do not constitute exhaustive concurrency testing.
+- Additional production deployment configuration and monitoring would be required for a live commercial environment.
 
 ## Author
 
 **Abin Prem**
 
-GitHub: https://github.com/abinpremcodes
+- GitHub: https://github.com/abinpremcodes
+- Project Repository: https://github.com/abinpremcodes/CommerceHub
 
-Repository: https://github.com/abinpremcodes/CommerceHub
+---
+
+*CommerceHub – E-commerce Management Platform | Python Django REST Framework Project*
