@@ -47,3 +47,6 @@ def payment_page(request):
 
 def order_history_page(request):
     return render(request, 'storefront/order_history.html')
+
+def admin_dashboard_page(request):
+    return render(request, 'storefront/admin_dashboard.html')

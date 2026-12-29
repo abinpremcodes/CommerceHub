@@ -323,7 +323,7 @@ message.textContent = 'Login successful! Redirecting...';
 message.className = 'message success';
 
 if (data.role === 'SUPER_ADMIN' || data.role === 'ADMIN') {
-    window.location.href = '/admin/';
+   window.location.href = '/admin-dashboard/';
 } else {
     window.location.href = '/';
 }

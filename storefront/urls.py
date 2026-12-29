@@ -38,7 +38,14 @@ urlpatterns = [
     path(
     'orders/',
     views.order_history_page,
-    name='order_history_page'
-),
+    name='order_history_page'),
+                             
+
+
+    path(
+    'admin-dashboard/',
+    views.admin_dashboard_page,
+    name='admin_dashboard'),
+
 
 ]
